@@ -10,12 +10,12 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
   WalletBloc(this.repository) : super(WalletInitial()) {
     on<GetWalletEvent>((event, emit) async {
       emit(WalletLoading());
-      try {
-        final billetera = await repository.obtenerMiBilletera();
-        emit(WalletLoaded(billetera));
-      } catch (e) {
-        emit(WalletError("No se pudo cargar la billetera"));
-      }
+
+      final result = await repository.obtenerMiBilletera();
+      result.fold(
+        (failure) => emit(WalletError(failure.message)),
+        (billetera) => emit(WalletLoaded(billetera)),
+      );
     });
   }
 }
